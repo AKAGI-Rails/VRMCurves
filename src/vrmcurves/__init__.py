@@ -1,3 +1,3 @@
-"""Curvemaster API
+"""VRMCurves API
 
 """

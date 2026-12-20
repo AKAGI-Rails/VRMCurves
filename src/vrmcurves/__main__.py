@@ -1,11 +1,12 @@
-"""Curvemaster Main
+"""VRMCurves Command Line Interface
 
 """
 import sys
 import argparse
 
-description = """Curvemaster - 曲線計算機
-緩和曲線を計算してベジエ曲線ハンドル座標を出力します。
+description = """VRMCurves - VRM曲線計算機
+
+VRMのフレキシブル部品に対応した計算機能を提供します。
 """
 
 parser = argparse.ArgumentParser(description=description)
