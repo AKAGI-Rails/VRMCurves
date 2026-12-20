@@ -5,3 +5,7 @@ venv/
 .vscode/
 
 __pycache__/
+
+
+*.vrmnx
+*.bak
