@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vrmcurves"
+description = "Calculate Bezier curves for VRM flexible parts."
+dynamic = ["version"]
+
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+]
