@@ -14,7 +14,7 @@
    - 長さ・座標・曲率の内部単位はすべて **`mm` / `1/mm`** に統一する。
    - 外部入力の角度は **`deg`** に統一する（内部計算のみ `rad`）。引数・フィールド名は `angle` とする。
    - 座標系はスクリーン左手系（`+x` 右、`+y` 下、時計回り `angle > 0`）。
-   - オフセット距離 $D$ は $D > 0$ が外線（目標半径 $R + D$）、$D < 0$ が内線（目標半径 $R + D$）。
+   - オフセット距離 $`D`$ は $`D > 0`$ が外線（目標半径 $`R + D`$）、$`D < 0`$ が内線（目標半径 $`R + D`$）。
 3. **軽量なコア依存と標準例外**
    - コア API は `numpy` と `scipy` のみに依存する。`matplotlib` などの可視化ライブラリは必須依存に含めない。
    - 独自例外クラスは定義せず、Python 標準例外のみを使用する。
@@ -55,7 +55,7 @@ import vrmcurves as vc
 
 ## 4. 基本データ型：`CubicBezier`（`bezier.py`）
 
-4つの制御点 $(P_0, P_1, P_2, P_3)$ を `shape (4, 2)`, `dtype=np.float64` の読み取り専用配列で保持するイミュータブルクラス。
+4つの制御点 $`(P_0, P_1, P_2, P_3)`$ を `shape (4, 2)`, `dtype=np.float64` の読み取り専用配列で保持するイミュータブルクラス。
 
 ### 4.1 コンストラクタ・プロパティ
 
@@ -93,19 +93,19 @@ class CubicBezier:
 
 ### 4.2 評価メソッド
 
-`t` はスカラー `float` と 1次元配列 `NDArray[np.float64]` の両方を受け付ける。曲率計算では分母下限 $\varepsilon = 10^{-12}$ を適用する。
+`t` はスカラー `float` と 1次元配列 `NDArray[np.float64]` の両方を受け付ける。曲率計算では分母下限 $`\varepsilon = 10^{-12}`$ を適用する。
 
 | メソッド | 戻り値（`t` が配列のとき） | 説明 |
 | --- | --- | --- |
-| `pos(t)` | `shape (N, 2)` | 曲線上の位置 $\mathbf{P}(t)$ [mm] |
-| `first_derivative(t)` | `shape (N, 2)` | 1階微分 $\mathbf{P}'(t)$ |
-| `second_derivative(t)` | `shape (N, 2)` | 2階微分 $\mathbf{P}''(t)$ |
-| `speed(t)` | `shape (N,)` | 速さ $\Vert{}\mathbf{P}'(t)\Vert{}_2$ |
-| `curvature(t)` | `shape (N,)` | 符号付き曲率 $\kappa(t)$ [1/mm] |
-| `unit_tangent(t)` | `shape (N, 2)` | 単位接線ベクトル $\mathbf{t}(t)$ |
-| `unit_normal(t)` | `shape (N, 2)` | 外側（進行方向左向き）単位法線 $(t_y, -t_x)$ |
+| `pos(t)` | `shape (N, 2)` | 曲線上の位置 $`\mathbf{P}(t)`$ [mm] |
+| `first_derivative(t)` | `shape (N, 2)` | 1階微分 $`\mathbf{P}'(t)`$ |
+| `second_derivative(t)` | `shape (N, 2)` | 2階微分 $`\mathbf{P}''(t)`$ |
+| `speed(t)` | `shape (N,)` | 速さ $`\Vert{}\mathbf{P}'(t)\Vert{}_2`$ |
+| `curvature(t)` | `shape (N,)` | 符号付き曲率 $`\kappa(t)`$ [1/mm] |
+| `unit_tangent(t)` | `shape (N, 2)` | 単位接線ベクトル $`\mathbf{t}(t)`$ |
+| `unit_normal(t)` | `shape (N, 2)` | 外側（進行方向左向き）単位法線 $`(t_y, -t_x)`$ |
 | `arc_length(n_samples=400)` | `float` | 台形則による全長 [mm] |
-| `arc_lengths(t)` | `shape (N,)` | $t$ 配列に対する累積弧長 $s(t)$ [mm] |
+| `arc_lengths(t)` | `shape (N,)` | $`t`$ 配列に対する累積弧長 $`s(t)`$ [mm] |
 | `shifted_to_origin()` | `CubicBezier` | `p0` を `(0, 0)` に平行移動した曲線 |
 | `to_dict()` | `dict` | `{"points": [[x, y], ...], "relative_points": [[x, y], ...]}` |
 
