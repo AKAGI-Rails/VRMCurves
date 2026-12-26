@@ -39,9 +39,28 @@ class TestCircularCurve(unittest.TestCase):
         dist = float(np.hypot(mid[0], mid[1] - 835.0))
         self.assertAlmostEqual(dist, 835.0, places=9)
 
+    def test_handle_length_and_symmetry(self) -> None:
+        res_45 = circular_curve(495.0, 45.0)
+        c = res_45.curve
+        expected_h = (4.0 / 3.0) * 495.0 * float(np.tan(np.deg2rad(45.0) / 4.0))
+        self.assertAlmostEqual(float(np.linalg.norm(c.p1 - c.p0)), expected_h, places=12)
+        self.assertAlmostEqual(float(np.linalg.norm(c.p3 - c.p2)), expected_h, places=12)
+        np.testing.assert_allclose(c.relative_points, c.points, atol=1e-12)
+
+        # 90 deg では標準定数 4/3*(sqrt(2)-1)*R に一致
+        res_90 = circular_curve(495.0, 90.0)
+        expected_h90 = (4.0 / 3.0) * (np.sqrt(2.0) - 1.0) * 495.0
+        self.assertAlmostEqual(float(np.linalg.norm(res_90.curve.p1 - res_90.curve.p0)), expected_h90, places=12)
+
+        # 曲率の対称性と正値性
+        t = np.linspace(0.0, 1.0, 101)
+        kappa = np.asarray(c.curvature(t), dtype=np.float64)
+        self.assertTrue(np.all(kappa > 0.0))
+        np.testing.assert_allclose(kappa, kappa[::-1], atol=1e-12)
+
     def test_radius_error_bounds(self) -> None:
         t = np.linspace(0.0, 1.0, 401)
-        for angle, limit in ((15.0, 1e-4), (30.0, 1e-3), (45.0, 5e-3), (90.0, 0.2)):
+        for angle, limit in ((15.0, 1e-4), (30.0, 1e-3), (45.0, 5e-3), (90.0, 0.2), (120.0, 1.0)):
             with self.subTest(angle=angle):
                 res = circular_curve(495.0, angle)
                 pts = res.curve.pos(t)
@@ -64,10 +83,12 @@ class TestCircularCurve(unittest.TestCase):
             (0.0, 15.0),
             (-495.0, 15.0),
             (np.nan, 15.0),
+            (np.inf, 15.0),
             (495.0, 0.0),
             (495.0, -15.0),
             (495.0, 180.0),
             (495.0, 200.0),
+            (495.0, np.inf),
         ):
             with self.subTest(radius=radius, angle=angle):
                 with self.assertRaises(ValueError):
