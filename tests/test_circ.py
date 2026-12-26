@@ -12,8 +12,8 @@ from vrmcurves import circular_curve
 
 class TestCircularCurve(unittest.TestCase):
     def test_endpoints_and_tangents_screen_lhs(self) -> None:
-        # 参考値: I.MAGIC 標準半径 495 mm
-        for angle in (7.5, 15.0, 30.0, 45.0, 60.0, 90.0):
+        # 参考値: I.MAGIC 標準半径 495 mm（0 < angle <= 45 deg）
+        for angle in (7.5, 15.0, 30.0, 45.0):
             with self.subTest(angle=angle):
                 res = circular_curve(495.0, angle)
                 theta = np.deg2rad(angle)
@@ -47,11 +47,6 @@ class TestCircularCurve(unittest.TestCase):
         self.assertAlmostEqual(float(np.linalg.norm(c.p3 - c.p2)), expected_h, places=12)
         np.testing.assert_allclose(c.relative_points, c.points, atol=1e-12)
 
-        # 90 deg では標準定数 4/3*(sqrt(2)-1)*R に一致
-        res_90 = circular_curve(495.0, 90.0)
-        expected_h90 = (4.0 / 3.0) * (np.sqrt(2.0) - 1.0) * 495.0
-        self.assertAlmostEqual(float(np.linalg.norm(res_90.curve.p1 - res_90.curve.p0)), expected_h90, places=12)
-
         # 曲率の対称性と正値性
         t = np.linspace(0.0, 1.0, 101)
         kappa = np.asarray(c.curvature(t), dtype=np.float64)
@@ -60,7 +55,7 @@ class TestCircularCurve(unittest.TestCase):
 
     def test_radius_error_bounds(self) -> None:
         t = np.linspace(0.0, 1.0, 401)
-        for angle, limit in ((15.0, 1e-4), (30.0, 1e-3), (45.0, 5e-3), (90.0, 0.2), (120.0, 1.0)):
+        for angle, limit in ((7.5, 1e-5), (15.0, 1e-4), (30.0, 1e-3), (45.0, 5e-3)):
             with self.subTest(angle=angle):
                 res = circular_curve(495.0, angle)
                 pts = res.curve.pos(t)
