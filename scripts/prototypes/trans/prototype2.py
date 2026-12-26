@@ -133,12 +133,10 @@ def plot_transition_evaluation(pts, R: float, n_samples: int = 400):
     # 上段: t (カント比例), R*kappa, Cd~ の比較
     ax_top = axes[0]
     ax_top.plot(s, t, label="t (cant proportional)", linestyle="--", linewidth=1.8)
-    #ax_top.plot(s, kappa_norm, label="R * kappa(s) (dimensionless curvature)", linewidth=2.0)
     axes[1].plot(s, kappa, label="kappa(s) (curvature)", linewidth=2.0)
-    #ax_top.plot(s, cd_norm, label="Cd~ = R*kappa(s) - t (cant deficiency)", linewidth=2.0)
     ax_top.axhline(0.0, color="gray", linewidth=0.8, linestyle=":")
     ax_top.set_ylabel("Dimensionless value")
-    ax_top.set_title(f"Transition Curve Evaluation (R = {R:g} m, total arc length = {s[-1]:.2f} m)")
+    ax_top.set_title(f"Transition Curve Evaluation (R = {R:g} mm, total arc length = {s[-1]:.2f} mm)")
     ax_top.grid(True, alpha=0.3)
     ax_top.legend(loc="best")
 
@@ -147,8 +145,8 @@ def plot_transition_evaluation(pts, R: float, n_samples: int = 400):
     dcd_ds = np.gradient(cd_norm, s)
     ax_bot.plot(s, dcd_ds, color="tab:red", linewidth=1.6, label="d(Cd~)/ds")
     ax_bot.axhline(0.0, color="gray", linewidth=0.8, linestyle=":")
-    ax_bot.set_xlabel("Arc length from origin s [m]")
-    ax_bot.set_ylabel("d(Cd~)/ds [1/m]")
+    ax_bot.set_xlabel("Arc length from origin s [mm]")
+    ax_bot.set_ylabel("d(Cd~)/ds [1/mm]")
     ax_bot.grid(True, alpha=0.3)
     ax_bot.legend(loc="best")
 
