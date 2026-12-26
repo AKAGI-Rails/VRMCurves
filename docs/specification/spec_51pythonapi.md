@@ -209,6 +209,10 @@ class TransitionResult:
     evaluation: TransitionEvaluation
     options: TransitionOptions
 
+    @property
+    def exit_curve(self) -> CubicBezier:
+        """出口側（t=0 で曲率 1/R・カント最大、t=1 で曲率 0・カント 0）の制御点 P4..P7。"""
+
     def to_dict(self) -> dict: ...
 
 
@@ -229,6 +233,10 @@ class ParallelTransitionResult:
     @property
     def relative_points(self) -> NDArray[np.float64]:
         """q0 基準の相対制御点 shape (4, 2)。VRMNX 入力用。"""
+
+    @property
+    def exit_curve(self) -> CubicBezier:
+        """出口側（t=0 で曲率 1/(R+D)・カント最大、t=1 で曲率 0・カント 0）の相対制御点 P4..P7。"""
 
     def to_dict(self) -> dict: ...
 

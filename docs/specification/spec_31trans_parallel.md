@@ -99,7 +99,7 @@ $$\ell_2 = \frac{q_{3y} - q_{0y}}{\sin\theta}, \qquad \ell_1 = (q_{3x} - q_{0x})
 
 ## 5. 検証結果例（プロトタイプ）
 
-[prototype_parallel.py](../../scripts/prototypes/trans/prototype_parallel.py) による検証例（第1段階 $\kappa(0)=0,\; \kappa(1)=1/R$、第2段階 閉形式解）を示す。
+[eval_transition_parallel.py](../../scripts/tech_test/eval_transition_parallel.py) による検証例（第1段階 $\kappa(0)=0,\; \kappa(1)=1/R$、第2段階 閉形式解）を示す。
 
 | 条件 | 真の複線間隔誤差 max / RMS [mm] | $\max\vert{}\Delta t\vert{}$ (4°換算) | 終端半径誤差 [mm] | $\kappa_{\min}$ [1/m] | $\max\vert{}\widetilde{Cd}_Q\vert{}$ |
 | --- | ---: | ---: | ---: | ---: | ---: |

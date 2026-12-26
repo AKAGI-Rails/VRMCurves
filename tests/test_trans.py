@@ -46,7 +46,33 @@ class TestTransitionCurve(unittest.TestCase):
         np.testing.assert_allclose(res.curve.p1, [83.7390, 0.0], atol=1e-3)
         np.testing.assert_allclose(res.curve.p2, [171.9186, 0.0], atol=1e-3)
         np.testing.assert_allclose(res.curve.p3, [255.7453, 22.4613], atol=1e-3)
+        np.testing.assert_allclose(res.exit_curve.p0, [0.0, 0.0], atol=1e-12)
+        np.testing.assert_allclose(res.exit_curve.p1, [83.8268, -22.4613], atol=1e-3)
+        np.testing.assert_allclose(res.exit_curve.p2, [172.0064, -22.4613], atol=1e-3)
+        np.testing.assert_allclose(res.exit_curve.p3, [255.7453, -22.4613], atol=1e-3)
         self.assertLess(res.evaluation.max_abs_cd, 0.01)
+
+    def test_exit_curve_invariants(self) -> None:
+        base = transition_curve(835.0, 15.0)
+        inner = offset_transition_curve(base, -34.0)
+        t = np.linspace(0.0, 1.0, 201)
+        theta = np.deg2rad(15.0)
+
+        for label, result, expected_r in (("base", base, 835.0), ("inner", inner, 801.0)):
+            with self.subTest(label=label):
+                ex = result.exit_curve
+                np.testing.assert_allclose(ex.p0, [0.0, 0.0], atol=1e-12)
+                # 接線角: -theta -> 0 deg（右カーブを維持したまま逓減）
+                np.testing.assert_allclose(
+                    ex.unit_tangent(0.0), [np.cos(-theta), np.sin(-theta)], atol=1e-12
+                )
+                np.testing.assert_allclose(ex.unit_tangent(1.0), [1.0, 0.0], atol=1e-12)
+                # 曲率: 入口側の完全逆順（符号も同じ）
+                k_entry = np.asarray(result.curve.curvature(t), dtype=np.float64)
+                k_exit = np.asarray(ex.curvature(t), dtype=np.float64)
+                np.testing.assert_allclose(k_exit, k_entry[::-1], atol=1e-14)
+                self.assertAlmostEqual(float(ex.curvature(0.0)), 1.0 / expected_r, places=10)
+                self.assertAlmostEqual(float(ex.curvature(1.0)), 0.0, places=12)
 
     def test_stage1_invalid_inputs(self) -> None:
         for radius, angle in ((0.0, 15.0), (-10.0, 15.0), (495.0, 0.0), (495.0, 90.0), (495.0, -5.0)):

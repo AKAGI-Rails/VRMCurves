@@ -116,7 +116,7 @@ $$r_{\text{len}} = \sqrt{\gamma_{\text{length}}}\,\frac{\Vert{}\mathbf{P}_3 - \m
 
 ## 5. 実行例
 
-第1段階（$\kappa(0)=0,\; \kappa(1)=1/R$ ハード制約版、[prototype_parallel.py](../../scripts/prototypes/trans/prototype_parallel.py)）での実行結果を示す。
+第1段階（$\kappa(0)=0,\; \kappa(1)=1/R$ ハード制約版、[eval_transition_parallel.py](../../scripts/tech_test/eval_transition_parallel.py)）での実行結果を示す。
 
 ```text title="結果 (R=495 mm, theta=15 deg)"
 success=True, cost=5.057754e-03, k(0)=+0.00000/m, k_min=+0.00000/m, R_end=495.000 mm, max|Cd~|=0.00350
@@ -135,3 +135,27 @@ P3: (431.4088,  37.8893) mm
 ```
 
 重みパラメータや、実装の差に起因する初期値の違いによって結果は変わる可能性がある。
+
+---
+
+## 6. 出口側緩和曲線（カント・曲率の逓減側）
+
+VRM のフレキシブルレールでは出口側の緩和曲線が別部品となり、$t=0$ で曲率 $1/R$・最大カント（例：4°）、$t=1$ で曲率 $0$・カント $0^\circ$ となる。
+
+入口側制御点 $\mathbf{P}_0 = (x_0, y_0), \dots, \mathbf{P}_3 = (x_3, y_3)$ に対し、左右反転（$x$ 軸方向鏡映）・パラメータ反転・始点 $\mathbf{P}_4 = (0, 0)$ への平行移動を行うと、同じ右カーブ（曲率符号 $\kappa \ge 0$）を保ったまま出口側制御点 $\mathbf{P}_4 \sim \mathbf{P}_7$ が得られる。
+
+$$\begin{aligned}
+\mathbf{P}_4 &= (0,\; 0) \\
+\mathbf{P}_5 &= (x_3 - x_2,\; y_2 - y_3) \\
+\mathbf{P}_6 &= (x_3 - x_1,\; y_1 - y_3) \\
+\mathbf{P}_7 &= (x_3 - x_0,\; y_0 - y_3)
+\end{aligned}$$
+
+入口側が $\mathbf{P}_0=(0,0),\; y_1=y_2=0$ を満たす場合、$y_5 = y_6 = y_7 = -y_3$ となる。この変換により全区間で $\kappa_{\text{exit}}(t) = \kappa_{\text{entry}}(1 - t)$ が厳密に成立する（始端接線角 $-\theta$、終端接線角 $0^\circ$）。
+
+```text title="結果例 (R=495 mm, theta=15 deg 出口側)"
+P4: (  0.0000,   0.0000) mm
+P5: ( 83.8268, -22.4613) mm
+P6: (172.0064, -22.4613) mm
+P7: (255.7453, -22.4613) mm
+```

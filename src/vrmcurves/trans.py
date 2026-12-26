@@ -27,6 +27,26 @@ def _cross2d(a: np.ndarray, b: np.ndarray) -> float:
     return float(a[0] * b[1] - a[1] * b[0])
 
 
+def _make_exit_curve(curve: CubicBezier) -> CubicBezier:
+    """入口緩和曲線（P0..P3）から出口緩和曲線（P4..P7）を生成する。
+
+    左右反転（x 軸方向反転）＋パラメータ反転＋始点 P4=(0, 0) への平行移動を行い、
+    右カーブのまま曲率・カントが t=0 -> t=1 で減少する制御点を返す。
+    """
+    p0, p1, p2, p3 = curve.points
+    return CubicBezier(
+        np.array(
+            [
+                [0.0, 0.0],
+                [p3[0] - p2[0], p2[1] - p3[1]],
+                [p3[0] - p1[0], p1[1] - p3[1]],
+                [p3[0] - p0[0], p0[1] - p3[1]],
+            ],
+            dtype=np.float64,
+        )
+    )
+
+
 def _validate_radius_angle(radius: float, angle: float) -> tuple[float, float]:
     r = float(radius)
     ang = float(angle)
@@ -131,11 +151,17 @@ class TransitionResult:
     evaluation: TransitionEvaluation
     options: TransitionOptions
 
+    @property
+    def exit_curve(self) -> CubicBezier:
+        """出口側（t=0 で曲率 1/R・カント最大、t=1 で曲率 0・カント 0）の制御点 P4..P7。"""
+        return _make_exit_curve(self.curve)
+
     def to_dict(self) -> dict[str, object]:
         return {
             "radius": self.radius,
             "angle": self.angle,
             "curve": self.curve.to_dict(),
+            "exit_curve": self.exit_curve.to_dict(),
             "evaluation": self.evaluation.to_dict(),
             "options": {
                 "n_samples": self.options.n_samples,
@@ -168,6 +194,11 @@ class ParallelTransitionResult:
         """q0 基準の相対制御点 shape (4, 2)。VRMNX 入力用。"""
         return self.curve.relative_points
 
+    @property
+    def exit_curve(self) -> CubicBezier:
+        """出口側（t=0 で曲率 1/(R+D)・カント最大、t=1 で曲率 0・カント 0）の相対制御点 P4..P7。"""
+        return _make_exit_curve(self.curve)
+
     def to_dict(self) -> dict[str, object]:
         return {
             "base_radius": self.base_radius,
@@ -176,6 +207,7 @@ class ParallelTransitionResult:
             "target_radius": self.target_radius,
             "origin": self.origin.tolist(),
             "curve": self.curve.to_dict(),
+            "exit_curve": self.exit_curve.to_dict(),
             "evaluation": self.evaluation.to_dict(),
         }
 
