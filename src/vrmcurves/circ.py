@@ -1,54 +1,73 @@
-"""Circular Bezier Curve Calculator"""
+"""円曲線の3次ベジエ近似計算。"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
 import numpy as np
 
-kappa = 4 / 3 * (np.sqrt(2)-1)
+from .bezier import CubicBezier
 
-class BezierCirc:
-    def __init__(self, radius, angle):
-        """Circular Bezier curve calculation.
 
-        center at (0, radius)
-        BCC at (0,0)
-        ECC at (r*cos(angle), r*sin(angle)+r)
+@dataclass(frozen=True)
+class CircularCurveResult:
+    """円曲線の計算結果。
 
-        Args:
-            radius: Radius of circular curve.
-            angle: Angle of circular curve in degrees.
-        """
-        self.radius = float(radius)
-        self.angle = float(angle)
-        self._calc()
+    始点 p0 = (0, 0)、始端接線 = (1, 0)、中心 = (0, radius)、
+    終点 p3 = (radius * sin(angle), radius * (1 - cos(angle)))。
+    座標系はスクリーン左手系（+x 右, +y 下, 時計回り angle > 0）。
+    """
 
-    def _calc(self):
-        r = self.radius
-        angrad = self.angle * np.pi / 180.0  # angle in radians
-        arclen = r * angrad  # length of arc
-        x0 = np.array([0,0])
-        x1 = np.array([r * kappa * angrad / (np.pi/2), 0])
-        
-        rot = np.matrix([[np.cos(angrad), -np.sin(angrad)],
-                          [np.sin(angrad), np.cos(angrad)]])
-
-        x3 = np.array([r*np.sin(angrad), r*(1-np.cos(angrad))])
-        x2 = x3 - rot @ x1.T
-
-        self._cps = np.vstack([x0, x1, x2, x3])
-        return self._cps
+    radius: float
+    angle: float  # 交角 [deg]
+    curve: CubicBezier
 
     @property
-    def cps(self):
-        """Control points"""
-        return self._cps
+    def arc_length_exact(self) -> float:
+        """理論円弧長 R * rad(angle) [mm]。"""
+        return self.radius * float(np.deg2rad(self.angle))
 
-if __name__ == '__main__':
-    import sys
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument("radius", help="curve radius", type=float)
-    parser.add_argument("angle", help="curve angle", type=float)
+    def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。"""
+        return {
+            "radius": self.radius,
+            "angle": self.angle,
+            "arc_length_exact": self.arc_length_exact,
+            "curve": self.curve.to_dict(),
+        }
 
-    args = parser.parse_args()
 
-    bez = BezierCirc(args.radius, args.angle)
-    #print(bez.cps)
-    np.savetxt(sys.stdout, bez.cps, fmt='%8.4f', delimiter=', ')
+def circular_curve(radius: float, angle: float) -> CircularCurveResult:
+    """円曲線を近似する3次ベジエ曲線を計算する。
+
+    ハンドル長に L = (4/3) * R * tan(theta / 4) を用いることで、
+    中点 t = 0.5 が理論円弧上に厳密に一致し、小角度でも高精度な近似が得られる。
+
+    Args:
+        radius: 曲線半径 [mm]（> 0）
+        angle: 交角 [deg]（0 < angle < 180）
+
+    Raises:
+        ValueError: radius <= 0 または angle が範囲外の場合
+    """
+    r = float(radius)
+    ang_deg = float(angle)
+
+    if not np.isfinite(r) or r <= 0.0:
+        raise ValueError(f"radius は正の有限値である必要があります: {radius}")
+    if not np.isfinite(ang_deg) or not (0.0 < ang_deg < 180.0):
+        raise ValueError(f"angle は 0 < angle < 180 の範囲で指定してください: {angle}")
+
+    theta = float(np.deg2rad(ang_deg))
+    handle = (4.0 / 3.0) * r * float(np.tan(theta / 4.0))
+
+    cos_t = float(np.cos(theta))
+    sin_t = float(np.sin(theta))
+
+    p0 = np.array([0.0, 0.0], dtype=np.float64)
+    p1 = np.array([handle, 0.0], dtype=np.float64)
+    p3 = np.array([r * sin_t, r * (1.0 - cos_t)], dtype=np.float64)
+    p2 = p3 - handle * np.array([cos_t, sin_t], dtype=np.float64)
+
+    curve = CubicBezier.from_points(p0, p1, p2, p3)
+    return CircularCurveResult(radius=r, angle=ang_deg, curve=curve)
