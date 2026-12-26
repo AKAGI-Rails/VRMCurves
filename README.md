@@ -1,6 +1,6 @@
 # VRMCurves Project
 
-鉄道模型シミュレーターのフレキシブル部品に適用するさまざまな計算ツールを提供します。
+鉄道模型シミュレーター（VRMNX）のフレキシブル部品に適用するさまざまな計算ツールを提供します。
 
 * 円曲線
 * 緩和曲線
@@ -15,5 +15,9 @@ Development （かなり初期）
 
 * Python API
 * Executable command
-* GUI application
+* Simple GUI application
 * Webapp
+
+## 開発環境
+
+- Python 3.14 (venv)
