@@ -21,3 +21,11 @@ Development （かなり初期）
 ## 開発環境
 
 - Python 3.14 (venv)
+
+```cmd
+@rem 仮想環境の構築
+python -m venv venv
+
+@rem 依存関係
+python -m pip install -e ".[dev]"
+```

@@ -5,6 +5,7 @@ venv/
 .vscode/
 
 __pycache__/
+*.egg-info/
 
 # pytest
 .pytest_cache/
