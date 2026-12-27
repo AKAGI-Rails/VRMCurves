@@ -9,7 +9,7 @@ Excel非依存のアプリを指向します。
 
 ## Current Status
 
-Development （かなり初期）
+Development
 
 ## 実装予定
 

@@ -150,7 +150,14 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI エントリポイント。"""
+    """CLI エントリポイント。
+
+    Args:
+        argv: コマンドライン引数のシーケンス（省略時は sys.argv[1:] を使用）。
+
+    Returns:
+        終了コード（正常終了時 0、ValueError / RuntimeError 時 1）。
+    """
     parser = _build_parser()
     args = parser.parse_args(argv)
 

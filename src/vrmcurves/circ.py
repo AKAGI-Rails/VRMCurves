@@ -24,11 +24,19 @@ class CircularCurveResult:
 
     @property
     def arc_length_exact(self) -> float:
-        """理論円弧長 R * rad(angle) [mm]。"""
+        """理論円弧長 R * rad(angle) [mm]。
+
+        Returns:
+            理論上の円弧長 [mm]。
+        """
         return self.radius * float(np.deg2rad(self.angle))
 
     def to_dict(self) -> dict[str, object]:
-        """JSON シリアライズ可能な辞書表現を返す。"""
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            radius・angle・arc_length_exact・curve を含む辞書。
+        """
         return {
             "radius": self.radius,
             "angle": self.angle,
@@ -46,6 +54,9 @@ def circular_curve(radius: float, angle: float) -> CircularCurveResult:
     Args:
         radius: 曲線半径 [mm]（> 0）
         angle: 交角 [deg]（0 < angle < 180）
+
+    Returns:
+        計算結果（CircularCurveResult）。
 
     Raises:
         ValueError: radius <= 0 または angle が範囲外の場合

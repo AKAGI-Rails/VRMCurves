@@ -95,6 +95,11 @@ class TransitionEvaluation:
     warnings: tuple[str, ...]
 
     def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            単線緩和曲線の評価指標を含む辞書。
+        """
         return {
             "arc_length": self.arc_length,
             "kappa_start": self.kappa_start,
@@ -125,6 +130,11 @@ class ParallelEvaluation:
     warnings: tuple[str, ...]
 
     def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            複線オフセット緩和曲線の評価指標を含む辞書。
+        """
         return {
             "arc_length": self.arc_length,
             "max_spacing_error": self.max_spacing_error,
@@ -153,10 +163,19 @@ class TransitionResult:
 
     @property
     def exit_curve(self) -> CubicBezier:
-        """出口側（t=0 で曲率 1/R・カント最大、t=1 で曲率 0・カント 0）の制御点 P4..P7。"""
+        """出口側（t=0 で曲率 1/R・カント最大、t=1 で曲率 0・カント 0）の制御点 P4..P7。
+
+        Returns:
+            始点 P4=(0, 0) 基準の出口側 CubicBezier。
+        """
         return _make_exit_curve(self.curve)
 
     def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            radius・angle・curve・exit_curve・evaluation・options を含む辞書。
+        """
         return {
             "radius": self.radius,
             "angle": self.angle,
@@ -186,20 +205,37 @@ class ParallelTransitionResult:
 
     @property
     def origin(self) -> np.ndarray:
-        """基準点 q0（絶対座標）。"""
+        """基準点 q0（絶対座標）。
+
+        Returns:
+            形状 (2,) の読み取り専用座標配列 [mm]。
+        """
         return self.curve.origin
 
     @property
     def relative_points(self) -> np.ndarray:
-        """q0 基準の相対制御点 shape (4, 2)。VRMNX 入力用。"""
+        """q0 基準の相対制御点 shape (4, 2)。VRMNX 入力用。
+
+        Returns:
+            形状 (4, 2) の読み取り専用座標配列 [mm]。
+        """
         return self.curve.relative_points
 
     @property
     def exit_curve(self) -> CubicBezier:
-        """出口側（t=0 で曲率 1/(R+D)・カント最大、t=1 で曲率 0・カント 0）の相対制御点 P4..P7。"""
+        """出口側（t=0 で曲率 1/(R+D)・カント最大、t=1 で曲率 0・カント 0）の相対制御点 P4..P7。
+
+        Returns:
+            始点 P4=(0, 0) 基準の出口側 CubicBezier。
+        """
         return _make_exit_curve(self.curve)
 
     def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            オフセット緩和曲線の各種座標・評価指標を含む辞書。
+        """
         return {
             "base_radius": self.base_radius,
             "angle": self.angle,
@@ -220,7 +256,17 @@ class TransitionCurveSet:
     offsets: tuple[ParallelTransitionResult, ...]
 
     def get_offset(self, offset: float) -> ParallelTransitionResult:
-        """指定したオフセット距離の結果を取得する（見つからなければ KeyError）。"""
+        """指定したオフセット距離の結果を取得する。
+
+        Args:
+            offset: 取得対象のオフセット距離 D [mm]。
+
+        Returns:
+            一致する ParallelTransitionResult。
+
+        Raises:
+            KeyError: 指定したオフセット距離の結果が見つからない場合。
+        """
         target = float(offset)
         for item in self.offsets:
             if math.isclose(item.offset, target, rel_tol=0.0, abs_tol=1e-9):
@@ -228,6 +274,11 @@ class TransitionCurveSet:
         raise KeyError(f"指定されたオフセット距離の結果が見つかりません: {offset}")
 
     def to_dict(self) -> dict[str, object]:
+        """JSON シリアライズ可能な辞書表現を返す。
+
+        Returns:
+            "base" および "offsets" をキーに持つ辞書。
+        """
         return {
             "base": self.base.to_dict(),
             "offsets": [item.to_dict() for item in self.offsets],
@@ -246,6 +297,9 @@ def transition_curve(
         radius: 終端接続先の円曲線半径 R [mm]（> 0）
         angle: 交角 [deg]（0 < angle < 90）
         options: 最適化・評価オプション（省略時は既定値）
+
+    Returns:
+        第1段階の計算結果（TransitionResult）。
 
     Raises:
         ValueError: 入力値またはオプションが不正な場合
@@ -356,6 +410,9 @@ def offset_transition_curve(
         offset: オフセット距離 D [mm]
         n_eval: 評価時の分割数
         n_ref_dense: 最短距離評価時の基準曲線分割数
+
+    Returns:
+        第2段階の計算結果（ParallelTransitionResult）。
 
     Raises:
         ValueError: offset や分割数が不正、または base.radius + offset <= 0 の場合
@@ -487,7 +544,22 @@ def transition_curve_set(
     options: TransitionOptions | None = None,
     n_ref_dense: int = 4000,
 ) -> TransitionCurveSet:
-    """第1段階（基準曲線）と第2段階（複数オフセット）を一気通貫で計算する。"""
+    """第1段階（基準曲線）と第2段階（複数オフセット）を一気通貫で計算する。
+
+    Args:
+        radius: 基準円曲線半径 R [mm]（> 0）
+        angle: 交角 [deg]（0 < angle < 90）
+        offsets: オフセット距離 D [mm] のシーケンス（>0 外線, <0 内線）
+        options: 第1段階の最適化・評価オプション（省略時は既定値）
+        n_ref_dense: 第2段階最短距離評価時の基準曲線分割数
+
+    Returns:
+        第1段階と全オフセット曲線をまとめた TransitionCurveSet。
+
+    Raises:
+        ValueError: 入力値・オプション・オフセット値が不正な場合
+        RuntimeError: 最適化未収束、折り返し、またはハンドル配置異常が発生した場合
+    """
     base = transition_curve(radius, angle, options=options)
     offset_results = tuple(
         offset_transition_curve(
