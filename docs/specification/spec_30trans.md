@@ -103,7 +103,7 @@ $$r_{\text{len}} = \sqrt{\gamma_{\text{length}}}\,\frac{\Vert{}\mathbf{P}_3 - \m
 
 
 
-ソルバーは境界制約付き信頼領域反射法（`scipy.optimize.least_squares(..., method="trf")`）を使用する。
+ソルバーは NumPy のみによる境界制約付き Levenberg-Marquardt 法（`vrmcurves._optimize.least_squares_lm`）を使用する。
 
 ### 4.4 プロトタイプ既定パラメータと制約
 

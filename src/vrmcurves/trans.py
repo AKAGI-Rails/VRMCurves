@@ -12,8 +12,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import least_squares
 
+from ._optimize import least_squares_lm
 from .bezier import CubicBezier
 
 
@@ -297,7 +297,7 @@ def transition_curve(
         r_len = np.array([math.sqrt(opts.gamma_length) * ((chord - s_ref) / s_ref)])
         return np.concatenate([r_cd, r_deriv, r_len])
 
-    res = least_squares(residuals, x0=x0, bounds=(lb, ub), method="trf")
+    res = least_squares_lm(residuals, x0=x0, bounds=(lb, ub))
     if not res.success:
         raise RuntimeError(f"緩和曲線の最適化が収束しませんでした: {res.message}")
 
